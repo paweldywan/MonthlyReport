@@ -69,10 +69,10 @@ const AppForm = <T,>({
                     <Grid
                         key={index}
                         size={{
-                            xl: Number(rowProps.xl) || 12,
-                            md: Number(rowProps.md) || 12,
-                            sm: Number(rowProps.sm) || 12,
-                            xs: Number(rowProps.xs) || 12
+                            xl: rowProps.xl ? 12 / Number(rowProps.xl) : undefined,
+                            md: rowProps.md ? 12 / Number(rowProps.md) : undefined,
+                            sm: rowProps.sm ? 12 / Number(rowProps.sm) : undefined,
+                            xs: rowProps.xs ? 12 / Number(rowProps.xs) : 12
                         }}
                     >
                         <AppInput
