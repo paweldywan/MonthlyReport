@@ -67,7 +67,7 @@ MonthlyReport/
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/paweldywan/MonthlyReport.git
+   git clone https://github.com/dev/MonthlyReport.git
    cd MonthlyReport
    ```
 
@@ -215,3 +215,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - Uses modern .NET 9 features
 - Razor Pages for server-side rendering
 - Clean architecture principles
+

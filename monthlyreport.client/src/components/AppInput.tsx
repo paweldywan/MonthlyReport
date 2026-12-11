@@ -1,22 +1,23 @@
 import moment from "moment";
 
 import {
-    Input,
-    Label
-} from "reactstrap";
+    TextField,
+    MenuItem,
+    FormControl,
+    InputLabel,
+    Select,
+    SelectChangeEvent,
+    FormHelperText
+} from "@mui/material";
 
-import {
-    InputType
-} from "reactstrap/types/lib/Input";
-
-import AppInputError from "./AppInputError";
+import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 
 import {
     useMemo
 } from "react";
 
 interface Props<T> {
-    type?: InputType;
+    type?: string;
     idPrefix?: string;
     required?: boolean;
     options?: string[];
@@ -43,19 +44,16 @@ const AppInput = <T,>({
     const value = useMemo(() => {
         switch (type) {
             case 'datetime-local':
-                return moment(data[property] as Date).format('yyyy-MM-DDTHH:mm');
+                return moment(data[property] as Date).toDate();
             default:
                 return String(data[property]);
         }
     }, [data, property, type]);
 
-    const onChange = useMemo(() => (event: React.ChangeEvent<HTMLInputElement>) => {
+    const onChange = useMemo(() => (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement> | SelectChangeEvent) => {
         let value;
 
         switch (type) {
-            case 'datetime-local':
-                value = moment(event.target.value).toDate();
-                break;
             case 'number':
                 value = Number(event.target.value);
                 break;
@@ -70,38 +68,68 @@ const AppInput = <T,>({
         });
     }, [data, setData, property, type]);
 
-    return (
-        <>
-            {label &&
-                <Label
-                    for={id}
+    const errorMessage = useMemo(() => errors?.[property.toString()], [errors, property]);
+
+    if (options && options.length > 0) {
+        return (
+            <FormControl fullWidth error={!!errorMessage}>
+                <InputLabel id={`${id}-label`}>{label}</InputLabel>
+                <Select
+                    labelId={`${id}-label`}
+                    id={id}
+                    value={String(value)}
+                    label={label}
+                    onChange={onChange}
+                    required={required}
                 >
-                    {label}
-                </Label>}
+                    {options.map((option, index) => (
+                        <MenuItem key={index} value={option}>
+                            {option}
+                        </MenuItem>
+                    ))}
+                </Select>
+                {errorMessage && <FormHelperText>{errorMessage}</FormHelperText>}
+            </FormControl>
+        );
+    }
 
-            <Input
-                type={type}
-                name={label && property.toString()}
-                id={id}
-                required={required}
-                value={value}
-                onChange={onChange}
-            >
-                {options?.map((option, index) => (
-                    <option
-                        key={index}
-                    >
-                        {option}
-                    </option>
-                ))}
-            </Input>
+    if (type === 'datetime-local') {
+        return (
+            <DateTimePicker
+                label={label}
+                value={value as Date}
+                onChange={newValue =>
+                    setData({
+                        ...data,
+                        [property]: newValue
+                    })}
+                slotProps={{
+                    textField: {
+                        fullWidth: true,
+                        required: required,
+                        id: id,
+                        name: label && property.toString(),
+                        error: !!errorMessage,
+                        helperText: errorMessage
+                    }
+                }}
+            />
+        );
+    }
 
-            {errors &&
-                <AppInputError
-                    errors={errors}
-                    property={property.toString()}
-                />}
-        </>
+    return (
+        <TextField
+            type={type}
+            name={label && property.toString()}
+            id={id}
+            label={label}
+            required={required}
+            value={value}
+            onChange={onChange}
+            fullWidth
+            error={!!errorMessage}
+            helperText={errorMessage}
+        />
     );
 };
 
