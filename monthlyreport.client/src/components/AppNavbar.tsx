@@ -55,6 +55,7 @@ const AppNavbar = ({
                 </Typography>
 
                 <IconButton
+                    aria-label="Choose color theme"
                     color="inherit"
                     onClick={handleThemeMenuOpen}
                     sx={{ mr: 1 }}
