@@ -6,7 +6,7 @@ namespace MonthlyReport.BLL.Extensions
 {
     public static class CsvWriterExtensions
     {
-        public static Task AddRows(this CsvWriter csv, ExportModel exportModel)
+        public static ValueTask AddRows(this CsvWriter csv, ExportModel exportModel)
         {
             var records = new List<object>();
 
@@ -30,15 +30,18 @@ namespace MonthlyReport.BLL.Extensions
             return csv.WriteRecordsAsync(records);
         }
 
-        public static Task AddHeader(this CsvWriter csv, ExportModel exportModel)
+        public static ValueTask AddHeader(this CsvWriter csv, ExportModel exportModel)
         {
             var columnNames = exportModel.Columns
                 .Select(c => c.Name)
                 .ToArray();
 
-            csv.WriteField(columnNames);
+            foreach (var columnName in columnNames)
+            {
+                csv.WriteField(columnName);
+            }
 
-            return csv.NextRecordAsync();
+            return csv.EndRecordAsync();
         }
     }
 }

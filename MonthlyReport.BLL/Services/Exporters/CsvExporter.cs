@@ -1,5 +1,4 @@
 using CsvHelper;
-using CsvHelper.Configuration;
 using MonthlyReport.BLL.Constants;
 using MonthlyReport.BLL.Extensions;
 using MonthlyReport.BLL.Interfaces;
@@ -16,9 +15,10 @@ namespace MonthlyReport.BLL.Services.Exporters
 
             using (var writer = new StreamWriter(stream, leaveOpen: true))
             {
-                using var csv = new CsvWriter(writer, new CsvConfiguration(CultureInfo.InvariantCulture)
+                using var csv = CsvWriter.Create(writer, new CsvWriterOptions
                 {
-                    HasHeaderRecord = false
+                    HasHeader = false,
+                    FormatProvider = CultureInfo.InvariantCulture
                 });
 
                 await csv.AddHeader(exportModel);
