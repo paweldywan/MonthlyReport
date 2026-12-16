@@ -8,6 +8,9 @@ namespace MonthlyReport.BLL.Extensions
     {
         public static ValueTask AddRows(this CsvWriter csv, ExportModel exportModel)
         {
+            if (exportModel.Columns.Length == 0 || exportModel.Data.Count == 0)
+                return ValueTask.CompletedTask;
+
             var records = new List<object>();
 
             foreach (var record in exportModel.Data)
@@ -32,6 +35,9 @@ namespace MonthlyReport.BLL.Extensions
 
         public static ValueTask AddHeader(this CsvWriter csv, ExportModel exportModel)
         {
+            if (exportModel.Columns.Length == 0)
+                return ValueTask.CompletedTask;
+
             var columnNames = exportModel.Columns
                 .Select(c => c.Name)
                 .ToArray();
