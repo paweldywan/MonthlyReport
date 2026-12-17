@@ -29,8 +29,8 @@ export const getEntries = async (filter: EntryFilter): Promise<Entry[]> => {
     const query = new URLSearchParams();
 
     if (filter.task !== undefined) query.set('task', filter.task);
-    if (filter.dateFrom) query.set('dateFrom', filter.dateFrom.toISOString());
-    if (filter.dateTo) query.set('dateTo', filter.dateTo.toISOString());
+    if (filter.dateFrom && !Number.isNaN(filter.dateFrom.getTime())) query.set('dateFrom', filter.dateFrom.toISOString());
+    if (filter.dateTo && !Number.isNaN(filter.dateTo.getTime())) query.set('dateTo', filter.dateTo.toISOString());
     if (filter.hoursFrom !== undefined) query.set('hoursFrom', String(filter.hoursFrom));
     if (filter.hoursTo !== undefined) query.set('hoursTo', String(filter.hoursTo));
     if (filter.sort?.property) query.set('sort.property', String(filter.sort.property));
