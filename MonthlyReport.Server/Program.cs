@@ -110,8 +110,6 @@ namespace MonthlyReport.Server
 
             services.AddSwaggerGen();
 
-            services.AddAutoMapper(c => c.AddMaps(typeof(MonthlyReportMappingProfile).Assembly));
-
             await hostEnvironment.PreparePuppeteerAsync();
 
             services.AddHttpContextAccessor();
