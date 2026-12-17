@@ -41,6 +41,8 @@ namespace MonthlyReport.BLL.Services
                     ("dateto", SortDirection.Desc) => query.OrderByDescending(e => e.DateTo),
                     ("hours", SortDirection.Asc) => query.OrderBy(e => e.Hours),
                     ("hours", SortDirection.Desc) => query.OrderByDescending(e => e.Hours),
+                    ("id", SortDirection.Asc) => query.OrderBy(e => e.Id),
+                    ("id", SortDirection.Desc) => query.OrderByDescending(e => e.Id),
                     _ => query.OrderByDescending(e => e.DateTo)
                 };
             }
