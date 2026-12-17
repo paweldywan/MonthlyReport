@@ -45,9 +45,8 @@ namespace MonthlyReport.Server.Services
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Could not render the HTML because of an error");
-
-                return string.Empty;
+                logger.LogError(ex, "Could not render template {TemplateFileName}.", templateFileName);
+                throw;
             }
         }
     }

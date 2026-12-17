@@ -1,4 +1,5 @@
 using MonthlyReport.BLL.Constants;
+using MonthlyReport.BLL.Enums;
 using MonthlyReport.BLL.Extensions;
 using MonthlyReport.BLL.Interfaces;
 using MonthlyReport.BLL.Models;
@@ -8,6 +9,8 @@ namespace MonthlyReport.BLL.Services.Exporters
 {
     public abstract class ExcelExporter : IExporter
     {
+        public abstract ExportType Format { get; }
+
         protected abstract IWorkbook CreateWorkbook();
         
         protected abstract string MimeType { get; }

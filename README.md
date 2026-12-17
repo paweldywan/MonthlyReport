@@ -108,7 +108,7 @@ MonthlyReport/
 # From the solution root
 dotnet run --project MonthlyReport.Server
 ```
-This starts both the backend (https://localhost:7118) and frontend (https://localhost:5173) via SPA proxy.
+This starts both the backend (https://localhost:7118) and frontend (https://localhost:5173) via SPA proxy. Startup applies pending database migrations. Sample accounts and entries are disabled by default; to seed them locally, set `SeedSampleData` to `true` and configure `SeedUser:Email` and `SeedUser:Password` with development user secrets or environment variables. Sample seeding runs only in the Development environment.
 
 **Option 2: Run separately**
 
@@ -166,9 +166,9 @@ https://localhost:7118/swagger
 ### Main Endpoints
 
 - **Entry Management**
-  - `GET /api/entry` - Get filtered entries
+  - `GET /api/entry` - Get entries, with optional query filters and `sort.property` / `sort.direction`
   - `POST /api/entry` - Create new entry
-  - `PUT /api/entry/{id}` - Update entry
+  - `PUT /api/entry` - Update the entry identified by the request body's `id`
   - `DELETE /api/entry/{id}` - Delete entry
 
 - **Export**

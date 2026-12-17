@@ -1,5 +1,6 @@
 using CsvHelper;
 using MonthlyReport.BLL.Constants;
+using MonthlyReport.BLL.Enums;
 using MonthlyReport.BLL.Extensions;
 using MonthlyReport.BLL.Interfaces;
 using MonthlyReport.BLL.Models;
@@ -9,6 +10,8 @@ namespace MonthlyReport.BLL.Services.Exporters
 {
     public class CsvExporter : IExporter
     {
+        public ExportType Format => ExportType.Csv;
+
         public async Task<(Stream stream, string fileName, string mimeType)> ExportAsync(ExportModel exportModel)
         {
             var stream = new MemoryStream();

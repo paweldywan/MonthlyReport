@@ -6,141 +6,52 @@ namespace MonthlyReport.DAL
 {
     public class MonthlyReportSeeder(MonthlyReportContext context, UserManager<IdentityUser> userManager)
     {
-        private async Task Migrate()
+        public async Task MigrateAsync()
         {
-            var pendingMigrations = await context.Database.GetPendingMigrationsAsync();
-
-            var shouldMigrate = pendingMigrations.Any();
-
-            if (shouldMigrate)
+            if ((await context.Database.GetPendingMigrationsAsync()).Any())
+            {
                 await context.Database.MigrateAsync();
-        }
-
-        private const string Email = "paweldywan@paweldywan.com";
-
-        private async Task SeedUsers()
-        {
-            var exists = await context.Users.AnyAsync();
-
-            if (!exists)
-            {
-                var user = new IdentityUser(Email)
-                {
-                    Email = Email
-                };
-
-                await userManager.CreateAsync(user, "P@ssw0rd");
             }
         }
 
-        private async Task SeedEntries()
+        public async Task SeedSampleDataAsync(string email, string password)
         {
-            var exists = await context.Entries.AnyAsync();
+            var user = await userManager.FindByEmailAsync(email);
 
-            if (!exists)
+            if (user is null)
             {
-                var userId = await context.Users
-                    .Where(u => u.Email == Email)
-                    .Select(u => u.Id)
-                    .SingleAsync();
+                user = new IdentityUser(email) { Email = email };
+                var result = await userManager.CreateAsync(user, password);
 
-                var entries = new List<Entry>
+                if (!result.Succeeded)
                 {
-                    new()
-                    {
-                        Task = "Task 1",
-                        DateFrom = new DateTime(2024, 9, 1, 8, 0, 0, DateTimeKind.Utc),
-                        DateTo = new DateTime(2024, 9, 1, 16, 0, 0, DateTimeKind.Utc),
-                        UserId = userId,
-                        Hours = 8
-                    },
-                    new()
-                    {
-                        Task = "Task 2",
-                        DateFrom = new DateTime(2024, 9, 2, 8, 0, 0, DateTimeKind.Utc),
-                        DateTo = new DateTime(2024, 9, 2, 16, 0, 0, DateTimeKind.Utc),
-                        UserId = userId,
-                        Hours = 8
-                    },
-                    new()
-                    {
-                        Task = "Task 3",
-                        DateFrom = new DateTime(2024, 9, 3, 8, 0, 0, DateTimeKind.Utc),
-                        DateTo = new DateTime(2024, 9, 3, 16, 0, 0, DateTimeKind.Utc),
-                        UserId = userId,
-                        Hours = 8
-                    },
-                    new()
-                    {
-                        Task = "Task 4",
-                        DateFrom = new DateTime(2024, 9, 4, 8, 0, 0, DateTimeKind.Utc),
-                        DateTo = new DateTime(2024, 9, 4, 16, 0, 0, DateTimeKind.Utc),
-                        UserId = userId,
-                        Hours = 8
-                    },
-                    new()
-                    {
-                        Task = "Task 5",
-                        DateFrom = new DateTime(2024, 9, 5, 8, 0, 0, DateTimeKind.Utc),
-                        DateTo = new DateTime(2024, 9, 5, 16, 0, 0, DateTimeKind.Utc),
-                        UserId = userId,
-                        Hours = 8
-                    },
-                    new()
-                    {
-                        Task = "Task 6",
-                        DateFrom = new DateTime(2024, 9, 6, 8, 0, 0, DateTimeKind.Utc),
-                        DateTo = new DateTime(2024, 9, 6, 16, 0, 0, DateTimeKind.Utc),
-                        UserId = userId,
-                        Hours = 8
-                    },
-                    new()
-                    {
-                        Task = "Task 7",
-                        DateFrom = new DateTime(2024, 9, 7, 8, 0, 0, DateTimeKind.Utc),
-                        DateTo = new DateTime(2024, 9, 7, 16, 0, 0, DateTimeKind.Utc),
-                        UserId = userId,
-                        Hours = 8
-                    },
-                    new()
-                    {
-                        Task = "Task 8",
-                        DateFrom = new DateTime(2024, 9, 8, 8, 0, 0, DateTimeKind.Utc),
-                        DateTo = new DateTime(2024, 9, 8, 16, 0, 0, DateTimeKind.Utc),
-                        UserId = userId,
-                        Hours = 8
-                    },
-                    new()
-                    {
-                        Task = "Task 9",
-                        DateFrom = new DateTime(2024, 9, 9, 8, 0, 0, DateTimeKind.Utc),
-                        DateTo = new DateTime(2024, 9, 9, 16, 0, 0, DateTimeKind.Utc),
-                        UserId = userId,
-                        Hours = 8
-                    },
-                    new()
-                    {
-                        Task = "Task 10",
-                        DateFrom = new DateTime(2024, 9, 10, 8, 0, 0, DateTimeKind.Utc),
-                        DateTo = new DateTime(2024, 9, 10, 16, 0, 0, DateTimeKind.Utc),
-                        UserId = userId,
-                        Hours = 8
-                    }
-                };
-
-                context.Entries.AddRange(entries);
-
-                await context.SaveChangesAsync();
+                    var errors = string.Join("; ", result.Errors.Select(error => error.Description));
+                    throw new InvalidOperationException($"Could not create the sample user: {errors}");
+                }
             }
-        }
 
-        public async Task Seed()
-        {
-            await Migrate();
+            if (await context.Entries.AnyAsync())
+            {
+                return;
+            }
 
-            await SeedUsers();
+            var entries = Enumerable.Range(1, 10)
+                .Select(day =>
+                {
+                    var date = new DateTimeOffset(2024, 9, day, 8, 0, 0, TimeSpan.Zero);
+                    var entry = new Entry
+                    {
+                        Task = $"Task {day}",
+                        DateFrom = date,
+                        DateTo = date.AddHours(8),
+                        UserId = user.Id
+                    };
+                    entry.SetDatesAndHours();
+                    return entry;
+                });
 
-            await SeedEntries();
+            context.Entries.AddRange(entries);
+            await context.SaveChangesAsync();
         }
     }
 }

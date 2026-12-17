@@ -1,4 +1,5 @@
 using MonthlyReport.BLL.Constants;
+using MonthlyReport.BLL.Enums;
 using MonthlyReport.BLL.Extensions;
 using MonthlyReport.BLL.Interfaces;
 using MonthlyReport.BLL.Models;
@@ -8,6 +9,8 @@ namespace MonthlyReport.BLL.Services.Exporters
 {
     public class JsonExporter : IExporter
     {
+        public ExportType Format => ExportType.Json;
+
         public Task<(Stream stream, string fileName, string mimeType)> ExportAsync(ExportModel exportModel)
         {
             var stream = new MemoryStream();

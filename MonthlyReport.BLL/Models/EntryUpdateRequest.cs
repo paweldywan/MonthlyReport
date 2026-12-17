@@ -1,10 +1,12 @@
-﻿using MonthlyReport.DAL.Attributes;
+using MonthlyReport.BLL.Attributes;
 using System.ComponentModel.DataAnnotations;
 
-namespace MonthlyReport.DAL.Entities.New
+namespace MonthlyReport.BLL.Models
 {
-    public class NewEntry
+    public class EntryUpdateRequest
     {
+        public int Id { get; set; }
+
         [Required]
         public required string Task { get; set; }
 

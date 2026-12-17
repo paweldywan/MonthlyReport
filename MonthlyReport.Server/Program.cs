@@ -12,7 +12,7 @@ namespace MonthlyReport.Server
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -22,7 +22,7 @@ namespace MonthlyReport.Server
 
             var environment = builder.Environment;
 
-            AddServices(services, environment).Wait();
+            await AddServices(services, environment);
 
             AddDatabase(services, configuration);
 
@@ -30,7 +30,7 @@ namespace MonthlyReport.Server
 
             var app = builder.Build();
 
-            SeedDatabase(app).Wait();
+            await SeedDatabase(app);
 
             AddMiddlewares(app);
 
@@ -48,8 +48,17 @@ namespace MonthlyReport.Server
             using var scope = webApplication.Services.CreateScope();
 
             var seeder = scope.ServiceProvider.GetRequiredService<MonthlyReportSeeder>();
+            await seeder.MigrateAsync();
 
-            await seeder.Seed();
+            if (webApplication.Environment.IsDevelopment() && webApplication.Configuration.GetValue<bool>("SeedSampleData"))
+            {
+                var email = webApplication.Configuration["SeedUser:Email"]
+                    ?? throw new InvalidOperationException("SeedUser:Email must be configured to seed sample data.");
+                var password = webApplication.Configuration["SeedUser:Password"]
+                    ?? throw new InvalidOperationException("SeedUser:Password must be configured to seed sample data.");
+
+                await seeder.SeedSampleDataAsync(email, password);
+            }
         }
 
         private static void AddDatabase(IServiceCollection services, ConfigurationManager configuration)
@@ -112,8 +121,6 @@ namespace MonthlyReport.Server
 
             await hostEnvironment.PreparePuppeteerAsync();
 
-            services.AddHttpContextAccessor();
-
             services.AddScoped<MonthlyReportSeeder>();
 
             services.AddScoped<IEntryService, EntryService>();
@@ -131,14 +138,14 @@ namespace MonthlyReport.Server
 
         private static void AddExporters(IServiceCollection services)
         {
-            services.AddTransient<XlsxExporter>();
-            services.AddTransient<XlsExporter>();
-            services.AddTransient<CsvExporter>();
-            services.AddTransient<PdfExporter>();
-            services.AddTransient<HtmlExporter>();
-            services.AddTransient<JsonExporter>();
-            services.AddTransient<XmlExporter>();
-            services.AddTransient<TxtExporter>();
+            services.AddTransient<IExporter, XlsxExporter>();
+            services.AddTransient<IExporter, XlsExporter>();
+            services.AddTransient<IExporter, CsvExporter>();
+            services.AddTransient<IExporter, PdfExporter>();
+            services.AddTransient<IExporter, HtmlExporter>();
+            services.AddTransient<IExporter, JsonExporter>();
+            services.AddTransient<IExporter, XmlExporter>();
+            services.AddTransient<IExporter, TxtExporter>();
         }
 
         private static void AddMiddlewares(WebApplication app)
