@@ -143,7 +143,6 @@ dotnet run --project MonthlyReport.Server --configuration Release
 - **Entity Framework Core 11** - ORM
 - **PostgreSQL** - Database
 - **Npgsql** - PostgreSQL provider
-- **AutoMapper** - Object mapping
 - **Puppeteer Sharp** - PDF generation
 - **NPOI** - Excel file generation
 - **CsvHelper** - CSV processing

@@ -1,5 +1,4 @@
-﻿using AutoMapper;
-using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MonthlyReport.BLL.Enums;
@@ -8,13 +7,14 @@ using MonthlyReport.BLL.Models.Filter;
 using MonthlyReport.DAL;
 using MonthlyReport.DAL.Entities;
 using MonthlyReport.DAL.Entities.New;
+using MonthlyReport.DAL.Mappers;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace MonthlyReport.BLL.Services
 {
-    public class EntryService(MonthlyReportContext context, IMapper mapper, IHttpContextAccessor httpContextAccessor, UserManager<IdentityUser> userManager) : IEntryService
+    public class EntryService(MonthlyReportContext context, IHttpContextAccessor httpContextAccessor, UserManager<IdentityUser> userManager) : IEntryService
     {
         static EntryService() => jsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
 
@@ -63,9 +63,7 @@ namespace MonthlyReport.BLL.Services
 
         public Task Add(NewEntry newEntry)
         {
-            var entry = mapper.Map<Entry>(newEntry);
-
-            entry.UserId = UserId;
+            var entry = EntryMapper.Map(newEntry, UserId);
 
             context.Entries.Add(entry);
 
