@@ -2,7 +2,8 @@
     useEffect,
     useState,
     useCallback,
-    useMemo
+    useMemo,
+    useRef
 } from 'react';
 
 import {
@@ -84,6 +85,12 @@ function App() {
 
     const [userName, setUserName] = useState<string>();
 
+    const filterRef = useRef(filter);
+
+    useEffect(() => {
+        filterRef.current = filter;
+    }, [filter]);
+
     const setIsConfirmationModalOpen = useCallback((isOpen: boolean) => setConfirmationModalSettings({ ...confirmationModalSettings, isOpen }), [confirmationModalSettings]);
 
     const executeGetEntries = useCallback(async () => {
@@ -126,12 +133,6 @@ function App() {
         return response;
     }, [executeGetEntries]);
 
-    const executeGetUserName = useCallback(async () => {
-        const name = await getUserName();
-
-        setUserName(name);
-    }, []);
-
     const editable = useCallback((row: Entry, currentRow?: Entry) => row.id === currentRow?.id, []);
 
     const columns = useMemo<TableColumn<Entry>[]>(() => [
@@ -166,16 +167,40 @@ function App() {
     ], [editable]);
 
     useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        executeGetUserName();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        let cancelled = false;
+
+        const loadUserName = async () => {
+            const name = await getUserName();
+
+            if (!cancelled) {
+                setUserName(name);
+            }
+        };
+
+        void loadUserName();
+
+        return () => {
+            cancelled = true;
+        };
     }, []);
 
     useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        executeGetEntries();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [filter.sort])
+        let cancelled = false;
+
+        const loadEntries = async () => {
+            const entries = await getEntries(filterRef.current);
+
+            if (!cancelled) {
+                setData(entries);
+            }
+        };
+
+        void loadEntries();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [filter.sort]);
 
     const actions = useMemo<TableAction<Entry>[]>(() => [
         {
