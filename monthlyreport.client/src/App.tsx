@@ -166,11 +166,13 @@ function App() {
     ], [editable]);
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         executeGetUserName();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         executeGetEntries();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [filter.sort])
