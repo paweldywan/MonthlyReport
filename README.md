@@ -12,7 +12,7 @@ A full-stack web application for tracking, managing, and exporting monthly work 
 
 ## Overview
 
-MonthlyReport is a modern web application built with .NET 9 and React that enables users to track their work hours, manage time entries, and export reports in various formats. The application features user authentication, data persistence with PostgreSQL, and flexible export capabilities.
+MonthlyReport is a modern web application built with .NET 11 and React that enables users to track their work hours, manage time entries, and export reports in various formats. The application features user authentication, data persistence with PostgreSQL, and flexible export capabilities.
 
 ## Key Features
 
@@ -20,7 +20,7 @@ MonthlyReport is a modern web application built with .NET 9 and React that enabl
 - **Time Entry Management**: Create, read, update, and delete work time entries
 - **Multiple Export Formats**: Export reports in XLSX, XLS, CSV, PDF, HTML, JSON, XML, and TXT formats
 - **Data Filtering & Sorting**: Advanced filtering and sorting capabilities for time entries
-- **Responsive UI**: Modern React-based frontend with Bootstrap styling
+- **Responsive UI**: Modern React-based frontend with Material UI
 - **RESTful API**: Clean API design with Swagger documentation
 - **Database Migrations**: Entity Framework Core with PostgreSQL support
 
@@ -59,8 +59,8 @@ MonthlyReport/
 
 ### Prerequisites
 
-- [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
-- [Node.js 18+](https://nodejs.org/) and npm
+- [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)
+- [Node.js](https://nodejs.org/) 20.19 or later on Node 20, 22.13 or later on Node 22, or Node 24+; and npm
 - [PostgreSQL](https://www.postgresql.org/download/)
 
 ### Installation
@@ -138,25 +138,24 @@ dotnet run --project MonthlyReport.Server --configuration Release
 ## Technology Stack
 
 ### Backend
-- **.NET 9** - Web framework
+- **.NET 11** - Web framework
 - **ASP.NET Core Identity** - Authentication & authorization
-- **Entity Framework Core 9** - ORM
+- **Entity Framework Core 11** - ORM
 - **PostgreSQL** - Database
 - **Npgsql** - PostgreSQL provider
 - **AutoMapper** - Object mapping
 - **Puppeteer Sharp** - PDF generation
-- **ClosedXML** - Excel file generation
+- **NPOI** - Excel file generation
 - **CsvHelper** - CSV processing
 - **Swashbuckle** - API documentation
 
 ### Frontend
-- **React 18** - UI framework
-- **TypeScript** - Type safety
-- **Vite** - Build tool
-- **Bootstrap 5** - Styling
-- **Reactstrap** - React Bootstrap components
+- **React 19** - UI framework
+- **TypeScript 6** - Type safety
+- **Vite 8** - Build tool
+- **Material UI 9 and Emotion** - UI components and styling
 - **Font Awesome** - Icons
-- **Moment.js** - Date handling
+- **date-fns and Moment.js** - Date handling
 
 ## API Documentation
 
@@ -212,7 +211,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## Acknowledgments
 
 - Built with ASP.NET Core and React
-- Uses modern .NET 9 features
+- Uses modern .NET 11 features
 - Razor Pages for server-side rendering
 - Clean architecture principles
 
