@@ -30,7 +30,7 @@ namespace MonthlyReport.DAL
                 }
             }
 
-            if (await context.Entries.AnyAsync())
+            if (await context.Entries.AnyAsync(entry => entry.UserId == user.Id))
             {
                 return;
             }
