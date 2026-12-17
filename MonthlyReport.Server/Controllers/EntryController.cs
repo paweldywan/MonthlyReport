@@ -1,8 +1,9 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MonthlyReport.BLL.Interfaces;
-using MonthlyReport.DAL.Entities;
-using MonthlyReport.DAL.Entities.New;
+using MonthlyReport.BLL.Models;
+using MonthlyReport.BLL.Models.Filter;
+using System.Security.Claims;
 
 namespace MonthlyReport.Server.Controllers
 {
@@ -11,18 +12,21 @@ namespace MonthlyReport.Server.Controllers
     [Authorize]
     public class EntryController(IEntryService entryService) : ControllerBase
     {
-        [HttpGet("{filter}")]
-        public async Task<IActionResult> Get(string filter)
+        private string CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? throw new InvalidOperationException("Authenticated user has no identifier claim.");
+
+        [HttpGet]
+        public async Task<IActionResult> Get([FromQuery] EntryFilter filter)
         {
-            var result = await entryService.Get(filter);
+            var result = await entryService.Get(filter, CurrentUserId);
 
             return Ok(result);
         }
 
         [HttpPost]
-        public async Task<IActionResult> Post(NewEntry entry)
+        public async Task<IActionResult> Post(EntryCreateRequest request)
         {
-            await entryService.Add(entry);
+            await entryService.Add(request, CurrentUserId);
 
             return Ok();
         }
@@ -30,17 +34,17 @@ namespace MonthlyReport.Server.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            await entryService.Delete(id);
+            var deleted = await entryService.Delete(id, CurrentUserId);
 
-            return Ok();
+            return deleted ? NoContent() : NotFound();
         }
 
         [HttpPut]
-        public async Task<IActionResult> Put(Entry entry)
+        public async Task<IActionResult> Put(EntryUpdateRequest request)
         {
-            await entryService.Update(entry);
+            var updated = await entryService.Update(request, CurrentUserId);
 
-            return Ok();
+            return updated ? NoContent() : NotFound();
         }
     }
 }

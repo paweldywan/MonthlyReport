@@ -1,91 +1,85 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using MonthlyReport.BLL.Enums;
 using MonthlyReport.BLL.Interfaces;
+using MonthlyReport.BLL.Models;
 using MonthlyReport.BLL.Models.Filter;
+using MonthlyReport.BLL.Mappers;
 using MonthlyReport.DAL;
 using MonthlyReport.DAL.Entities;
-using MonthlyReport.DAL.Entities.New;
-using MonthlyReport.DAL.Mappers;
 using System.Diagnostics.CodeAnalysis;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 
 namespace MonthlyReport.BLL.Services
 {
-    public class EntryService(MonthlyReportContext context, IHttpContextAccessor httpContextAccessor, UserManager<IdentityUser> userManager) : IEntryService
+    public class EntryService(MonthlyReportContext context) : IEntryService
     {
-        static EntryService() => jsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
-
-        private static readonly JsonSerializerOptions jsonSerializerOptions = new()
-        {
-            PropertyNameCaseInsensitive = true
-        };
-
-        private HttpContext HttpContext => httpContextAccessor.HttpContext!;
-
-        private string UserId => userManager.GetUserId(HttpContext.User)!;
-
         [SuppressMessage("Performance", "CA1862:Use the 'StringComparison' method overloads to perform case-insensitive string comparisons", Justification = "EF Core cannot use it")]
-        public Task<List<Entry>> Get(string filter)
+        public Task<List<Entry>> Get(EntryFilter filter, string userId)
         {
-            var entryFilter = JsonSerializer.Deserialize<EntryFilter>(filter, jsonSerializerOptions)!;
-
             var query = context.Entries
                 .Where(e =>
-                    (entryFilter.Task == null || e.Task.ToLower().Contains(entryFilter.Task.ToLower())) &&
-                    (!entryFilter.DateFrom.HasValue || e.DateFrom >= entryFilter.DateFrom) &&
-                    (!entryFilter.DateTo.HasValue || e.DateTo <= entryFilter.DateTo) &&
-                    (!entryFilter.HoursFrom.HasValue || e.Hours >= entryFilter.HoursFrom) &&
-                    (!entryFilter.HoursTo.HasValue || e.Hours <= entryFilter.HoursTo) &&
-                    e.UserId == UserId
+                    (filter.Task == null || e.Task.ToLower().Contains(filter.Task.ToLower())) &&
+                    (!filter.DateFrom.HasValue || e.DateFrom >= filter.DateFrom) &&
+                    (!filter.DateTo.HasValue || e.DateTo <= filter.DateTo) &&
+                    (!filter.HoursFrom.HasValue || e.Hours >= filter.HoursFrom) &&
+                    (!filter.HoursTo.HasValue || e.Hours <= filter.HoursTo) &&
+                    e.UserId == userId
                 );
 
-            var sort = entryFilter.Sort;
-
-            if (sort.PropertyName == null || sort.Direction == null)
+            if (filter.Sort?.Property is not { Length: > 0 } property || filter.Sort.Direction is not { } direction)
             {
                 query = query.OrderByDescending(e => e.DateTo);
             }
             else
             {
-                query = sort.Direction switch
+                query = (property.ToLowerInvariant(), direction) switch
                 {
-                    SortDirection.Asc => query.OrderBy(e => EF.Property<object>(e, sort.PropertyName)),
-                    SortDirection.Desc => query.OrderByDescending(e => EF.Property<object>(e, sort.PropertyName)),
-                    _ => query
+                    ("task", SortDirection.Asc) => query.OrderBy(e => e.Task),
+                    ("task", SortDirection.Desc) => query.OrderByDescending(e => e.Task),
+                    ("datefrom", SortDirection.Asc) => query.OrderBy(e => e.DateFrom),
+                    ("datefrom", SortDirection.Desc) => query.OrderByDescending(e => e.DateFrom),
+                    ("dateto", SortDirection.Asc) => query.OrderBy(e => e.DateTo),
+                    ("dateto", SortDirection.Desc) => query.OrderByDescending(e => e.DateTo),
+                    ("hours", SortDirection.Asc) => query.OrderBy(e => e.Hours),
+                    ("hours", SortDirection.Desc) => query.OrderByDescending(e => e.Hours),
+                    ("id", SortDirection.Asc) => query.OrderBy(e => e.Id),
+                    ("id", SortDirection.Desc) => query.OrderByDescending(e => e.Id),
+                    _ => query.OrderByDescending(e => e.DateTo)
                 };
             }
 
             return query.ToListAsync();
         }
 
-        public Task Add(NewEntry newEntry)
+        public async Task Add(EntryCreateRequest request, string userId)
         {
-            var entry = EntryMapper.Map(newEntry, UserId);
-
-            context.Entries.Add(entry);
-
-            return context.SaveChangesAsync();
+            context.Entries.Add(EntryMapper.Map(request, userId));
+            await context.SaveChangesAsync();
         }
 
-        public Task Delete(int id) => context.Entries
-            .Where(e =>
-                e.Id == id &&
-                e.UserId == UserId
-            )
-            .ExecuteDeleteAsync();
-
-        public Task Update(Entry entry)
+        public async Task<bool> Delete(int id, string userId)
         {
+            return await context.Entries
+                .Where(e => e.Id == id && e.UserId == userId)
+                .ExecuteDeleteAsync() > 0;
+        }
+
+        public async Task<bool> Update(EntryUpdateRequest request, string userId)
+        {
+            var entry = await context.Entries
+                .SingleOrDefaultAsync(e => e.Id == request.Id && e.UserId == userId);
+
+            if (entry is null)
+            {
+                return false;
+            }
+
+            entry.Task = request.Task;
+            entry.DateFrom = request.DateFrom;
+            entry.DateTo = request.DateTo;
             entry.SetDatesAndHours();
 
-            entry.UserId = UserId;
-
-            context.Entries.Update(entry);
-
-            return context.SaveChangesAsync();
+            await context.SaveChangesAsync();
+            return true;
         }
     }
 }

@@ -12,6 +12,6 @@
 
         public double? HoursTo { get; set; }
 
-        public required Sort Sort { get; set; }
+        public Sort? Sort { get; set; }
     }
 }
