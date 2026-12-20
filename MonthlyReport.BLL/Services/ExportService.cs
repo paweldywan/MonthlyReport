@@ -8,7 +8,7 @@ namespace MonthlyReport.BLL.Services
         public async Task<(Stream stream, string fileName, string mimeType)> Export(ExportModel exportModel)
         {
             var exporter = exporterFactory.CreateExporter(exportModel.ExportType);
-            
+
             return await exporter.ExportAsync(exportModel);
         }
     }
