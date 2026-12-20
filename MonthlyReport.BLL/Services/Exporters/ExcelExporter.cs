@@ -12,7 +12,7 @@ namespace MonthlyReport.BLL.Services.Exporters
         public abstract ExportType Format { get; }
 
         protected abstract IWorkbook CreateWorkbook();
-        
+
         protected abstract string MimeType { get; }
 
         public Task<(Stream stream, string fileName, string mimeType)> ExportAsync(ExportModel exportModel)

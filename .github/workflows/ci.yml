@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "11.0.x"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: monthlyreport.client/package-lock.json
+
+      - name: Restore
+        run: dotnet restore MonthlyReport.sln
+
+      - name: Build backend
+        run: dotnet build MonthlyReport.sln --configuration Release --no-restore
+
+      - name: Install frontend dependencies
+        working-directory: monthlyreport.client
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: monthlyreport.client
+        run: npm run build
+
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "11.0.x"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: monthlyreport.client/package-lock.json
+
+      - name: Restore
+        run: dotnet restore MonthlyReport.sln
+
+      - name: Run .NET tests
+        run: dotnet test MonthlyReport.sln --configuration Release --no-restore
+
+      - name: Install frontend dependencies
+        working-directory: monthlyreport.client
+        run: npm ci
+
+      - name: Run frontend tests
+        working-directory: monthlyreport.client
+        run: npm run test --if-present
+
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "11.0.x"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: monthlyreport.client/package-lock.json
+
+      - name: Restore
+        run: dotnet restore MonthlyReport.sln
+
+      - name: Check .NET formatting
+        run: dotnet format MonthlyReport.sln --verify-no-changes --no-restore
+
+      - name: Install frontend dependencies
+        working-directory: monthlyreport.client
+        run: npm ci
+
+      - name: Run frontend lint
+        working-directory: monthlyreport.client
+        run: npm run lint
