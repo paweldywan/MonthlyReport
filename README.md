@@ -69,6 +69,7 @@ From the repository root, install Husky to enable the pre-commit checks:
 
 ```bash
 npm install
+npm --prefix monthlyreport.client install
 ```
 
 Before each commit, the hook runs frontend lint and build, verifies .NET formatting, and runs the .NET tests. GitHub Actions remains the authoritative check.
