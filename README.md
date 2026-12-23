@@ -63,6 +63,27 @@ MonthlyReport/
 - [Node.js](https://nodejs.org/) 20.19 or later on Node 20, 22.13 or later on Node 22, or Node 24+; and npm
 - [PostgreSQL](https://www.postgresql.org/download/)
 
+### Local Git Hooks
+
+From the repository root, install Husky to enable the pre-commit checks:
+
+```bash
+npm install
+npm --prefix monthlyreport.client install
+```
+
+Before each commit, the hook runs frontend lint and build, verifies .NET formatting, and runs the .NET tests. GitHub Actions remains the authoritative check.
+
+### Continuous Integration
+
+The [CI workflow](./.github/workflows/ci.yml) runs on every push and pull request. It reports three checks:
+
+- **build** — builds the .NET solution and frontend
+- **test** — runs .NET tests and the frontend test script, if one is configured
+- **lint** — verifies .NET formatting and runs frontend ESLint
+
+Configure branch protection in GitHub repository settings if these checks should be required before merging.
+
 ### Installation
 
 1. **Clone the repository**

@@ -1,0 +1,4 @@
+npm --prefix monthlyreport.client run lint
+npm --prefix monthlyreport.client run build
+dotnet format MonthlyReport.sln --verify-no-changes --no-restore
+dotnet test MonthlyReport.sln --configuration Release
